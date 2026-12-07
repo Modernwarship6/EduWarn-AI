@@ -1,41 +1,31 @@
-# EduWarn-AI
+# EduWarn-AI (Python FastAPI + React.js)
 
-**EduWarn** is an AI-Driven Socio-Academic Early Warning & Personalized Decision Support System designed universally for any school or college.
+**EduWarn** is an AI-Driven Socio-Academic Early Warning & Personalized Decision Support System designed universally for any school or college, powered by a **Python FastAPI** backend (`google-genai` `gemini-2.5-flash` + deterministic offline rules) and a **React.js** (`jsx`) Vite frontend.
 
 ## Team & 3-Module Architecture
 
-The codebase is cleanly partitioned into three layered functional modules (`Module A` -> `Module B` -> `Module C`):
+| Module | Owner | Python Backend (`backend/app/`) | React.js Frontend (`src/`) |
+| :--- | :--- | :--- | :--- |
+| **Module A — Core Engine & Data Backbone** | **Shah Ismat Mahmud Tanim** (`Modernwarship6`) | [models.py](backend/app/module_a/models.py), [mock_students.py](backend/app/module_a/mock_students.py), [fallback_engine.py](backend/app/module_a/fallback_engine.py), [gemini_service.py](backend/app/module_a/gemini_service.py) | [mockStudents.js](src/data/mockStudents.js), [fallbackEngine.js](src/services/fallbackEngine.js), [apiClient.js](src/services/apiClient.js), [moduleA.js](src/modules/moduleA.js) |
+| **Module B — Intelligence & Analytics Core** | **Tanvir Hasan Siam** (`Siam553`) | [forecasting_engine.py](backend/app/module_b/forecasting_engine.py), [priority_engine.py](backend/app/module_b/priority_engine.py) | [forecastingEngine.js](src/services/forecastingEngine.js), [priorityEngine.js](src/services/priorityEngine.js), [HistoricalForecastDrawer.jsx](src/components/HistoricalForecastDrawer.jsx), [moduleB.js](src/modules/moduleB.js) |
+| **Module C — Advisor & Teacher Dashboard UI** | **Shimul** (`shemul175`) | [main.py](backend/app/main.py) (FastAPI REST bridge) | [PriorityQueue.jsx](src/components/PriorityQueue.jsx), [SmartIngestion.jsx](src/components/SmartIngestion.jsx), [SupportPlanPanel.jsx](src/components/SupportPlanPanel.jsx), [StudentPortal.jsx](src/components/StudentPortal.jsx), [App.jsx](src/App.jsx), [moduleC.js](src/modules/moduleC.js) |
 
-| Module | Owner | Scope & Files |
-| :--- | :--- | :--- |
-| **Module A — Core Engine & Data Backbone** | **Shah Ismat Mahmud Tanim** (`Modernwarship6`) | [src/types.ts](src/types.ts), [src/data/mockStudents.ts](src/data/mockStudents.ts), [src/services/fallbackEngine.ts](src/services/fallbackEngine.ts), [src/services/geminiService.ts](src/services/geminiService.ts), [src/modules/moduleA.ts](src/modules/moduleA.ts) |
-| **Module B — Intelligence & Analytics Core** | **Tanvir Hasan Siam** (`Siam553`) | [src/services/forecastingEngine.ts](src/services/forecastingEngine.ts), [src/services/priorityEngine.ts](src/services/priorityEngine.ts), [src/components/HistoricalForecastDrawer.tsx](src/components/HistoricalForecastDrawer.tsx), [src/modules/moduleB.ts](src/modules/moduleB.ts) |
-| **Module C — Advisor & Teacher Dashboard UI** | **Shimul** (`shemul175`) | [src/components/PriorityQueue.tsx](src/components/PriorityQueue.tsx), [src/components/SmartIngestion.tsx](src/components/SmartIngestion.tsx), [src/components/SupportPlanPanel.tsx](src/components/SupportPlanPanel.tsx), [src/components/StudentPortal.tsx](src/components/StudentPortal.tsx), [src/App.tsx](src/App.tsx), [src/modules/moduleC.ts](src/modules/moduleC.ts) |
+## Running Locally
 
-## Features
+### 1. Start the Python FastAPI Backend (`http://127.0.0.1:8000`)
 
-- **Universal Institution Header**: Inline-editable institution name persisted in `localStorage`.
-- **Advisor Priority Queue (`P0`–`P3`)**: Automated triage across 40 student profiles (Grades 6–12 & College Years 1–2) with pinned `P0` bilingual crisis alerts, KPI cards, filters, and Add Student modal.
-- **3-Term Historical Forecast & What-If Simulator**: Interactive Recharts 3-term trajectory chart, top 3 explainable risk drivers, and real-time What-If sliders (Attendance, Exam Score, Homework).
-- **Bilingual Crisis NLP (English & বাংলা)**: Detects medical, financial, mental-health, and family distress signals using `gemini-2.5-flash` with deterministic offline rule fallback.
-- **Human-in-the-Loop (HITL) Support Plans**: Generate, inline-edit, approve, or dismiss (with mandatory audit reason) 2-week non-punitive action plans.
-- **Teacher Smart Ingestion Hub**: Handwritten marksheet Vision OCR upload + preview, drag-and-drop CSV validator, JSON preview, demo batch loader, and one-click roster commit.
-- **Student Portal**: Non-punitive learning momentum view, active 2-week checklist, and confidential bilingual check-in.
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
 
-## Tech Stack
+### 2. Start the React.js Frontend (`http://localhost:5173`)
 
-- React 19 + TypeScript + Vite
-- Tailwind CSS v4
-- Lucide Icons (`lucide-react`)
-- Recharts (`recharts`)
-- Google GenAI SDK (`@google/genai` with `gemini-2.5-flash`)
-
-## Getting Started
-
-```bash
+```powershell
 npm install
-npm run build
 npm run dev
 ```
 
-Copy `.env.example` to `.env` and set `VITE_GEMINI_API_KEY` optionally to enable live Gemini 2.5 Flash mode (works completely offline without a key via the built-in deterministic fallback engine).
+Vite proxies `/api/*` directly to the Python FastAPI backend. If the Python server is offline, the React.js client seamlessly falls back to its local deterministic engines and `localStorage`.

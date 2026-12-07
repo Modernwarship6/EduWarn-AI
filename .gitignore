@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Python
+backend/.venv/
+backend/data/
+__pycache__/
+*.py[cod]
+
 # Environment variables
 .env
 .env.local
