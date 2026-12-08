@@ -1,31 +1,23 @@
-# EduWarn-AI (Python FastAPI + React.js)
+# Module B — Intelligence & Analytics Core (Python)
 
-**EduWarn** is an AI-Driven Socio-Academic Early Warning & Personalized Decision Support System designed universally for any school or college, powered by a **Python FastAPI** backend (`google-genai` `gemini-2.5-flash` + deterministic offline rules) and a **React.js** (`jsx`) Vite frontend.
+| File | Purpose |
+|---|---|
+| `module_b/forecasting_engine.py` | 0-100 multi-term risk score, trajectory detection, top-3 drivers, What-If |
+| `module_b/priority_engine.py` | P0-P3 triage sorting and `TIER_META` |
+| `module_b/historical_forecast_drawer.py` | Streamlit drawer: chart, breakdown, sliders, cards, `render_support_plan` slot |
+| `module_b/__init__.py` | Barrel export (`from module_b import triage, open_forecast_drawer`) |
+| `module_b/models.py` | Data contract (same fields as the team's shared types) |
 
-## Team & 3-Module Architecture
-
-| Module | Owner | Python Backend (`backend/app/`) | React.js Frontend (`src/`) |
-| :--- | :--- | :--- | :--- |
-| **Module A — Core Engine & Data Backbone** | **Shah Ismat Mahmud Tanim** (`Modernwarship6`) | [models.py](backend/app/module_a/models.py), [mock_students.py](backend/app/module_a/mock_students.py), [fallback_engine.py](backend/app/module_a/fallback_engine.py), [gemini_service.py](backend/app/module_a/gemini_service.py) | [mockStudents.js](src/data/mockStudents.js), [fallbackEngine.js](src/services/fallbackEngine.js), [apiClient.js](src/services/apiClient.js), [moduleA.js](src/modules/moduleA.js) |
-| **Module B — Intelligence & Analytics Core** | **Tanvir Hasan Siam** (`Siam553`) | [forecasting_engine.py](backend/app/module_b/forecasting_engine.py), [priority_engine.py](backend/app/module_b/priority_engine.py) | [forecastingEngine.js](src/services/forecastingEngine.js), [priorityEngine.js](src/services/priorityEngine.js), [HistoricalForecastDrawer.jsx](src/components/HistoricalForecastDrawer.jsx), [moduleB.js](src/modules/moduleB.js) |
-| **Module C — Advisor & Teacher Dashboard UI** | **Shimul** (`shemul175`) | [main.py](backend/app/main.py) (FastAPI REST bridge) | [PriorityQueue.jsx](src/components/PriorityQueue.jsx), [SmartIngestion.jsx](src/components/SmartIngestion.jsx), [SupportPlanPanel.jsx](src/components/SupportPlanPanel.jsx), [StudentPortal.jsx](src/components/StudentPortal.jsx), [App.jsx](src/App.jsx), [moduleC.js](src/modules/moduleC.js) |
-
-## Running Locally
-
-### 1. Start the Python FastAPI Backend (`http://127.0.0.1:8000`)
-
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+pip install streamlit pandas
+python tests/test_module_b.py      # unit tests
+streamlit run demo_app.py          # stand-alone demo
 ```
 
-### 2. Start the React.js Frontend (`http://localhost:5173`)
+Using it inside the full app:
 
-```powershell
-npm install
-npm run dev
+```python
+from module_b import triage, open_forecast_drawer
+items = triage(students, crisis_detector=fallback_crisis)   # Module A's keyword detector
+open_forecast_drawer(item, render_support_plan=my_plan_panel)  # Module C's panel goes in the slot
 ```
-
-Vite proxies `/api/*` directly to the Python FastAPI backend. If the Python server is offline, the React.js client seamlessly falls back to its local deterministic engines and `localStorage`.
